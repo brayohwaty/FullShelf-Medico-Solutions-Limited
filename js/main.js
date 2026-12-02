@@ -25,7 +25,7 @@ const SITE = {
   googleReview: "",
 
   // KRA. Only show what is true and up to date for your business.
-  kraPin: "",
+  kraPin: "P052610899R",
   kraNote: "",
 
   // Logo file, e.g. "images/logo.png". Leave "" to use the plus-sign icon.
