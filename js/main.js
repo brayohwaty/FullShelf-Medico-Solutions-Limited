@@ -54,7 +54,7 @@ const SITE = {
 
     // Payment details printed at the bottom. One line per entry. Leave [] to hide.
     // Example: ["Bank: Your Bank, Branch name", "Account name: FullShelf Medico Solutions Limited", "Account no.: 0000000000", "M-Pesa Till no.: 000000"]
-    payment: ["FULLSHELF MEDICO SOLUTIONS LIMITED","NCBA BANK","TRM BRANCH","ACCOUNT NO:",""],
+    payment: ["FULLSHELF MEDICO SOLUTIONS LIMITED","NCBA BANK","TRM BRANCH","ACCOUNT NO:","1013470618","BANK CODE:","07000","BRANCH CODE:","123","SWIFT CODE:","CBAFKENX", "PAYBILL NO:","880100"],
 
     terms: "Prices are in Kenya Shillings. This quotation is valid until the expiration date. Availability and delivery time will be confirmed when you place your order."
   }
