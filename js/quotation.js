@@ -203,7 +203,7 @@
       ${notes ? `<div class="qd-block"><h4>Notes and terms</h4><p>${multiline(notes)}</p></div>` : ""}
       ${payment.length ? `<div class="qd-block"><h4>Payments should be made to</h4>${payment.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
 
-      <p class="qd-foot">${esc(SITE.name)} &middot; ${esc(SITE.email)} &middot; ${esc(SITE.phone)} &middot; www.fullshelf.co.ke</p>`;
+      <p class="qd-foot">${esc(SITE.name)} &middot; ${esc(SITE.email)} &middot; ${esc(SITE.phone)}<br><strong class="qd-website">Website: www.fullshelf.co.ke</strong></p>`;
   }
 
   /* ---------- state ---------- */

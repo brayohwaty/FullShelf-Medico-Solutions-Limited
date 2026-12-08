@@ -98,7 +98,7 @@
       <table class="qd-totals"><tr><td>Invoice total</td><td>${currency(data.invoice_total)}</td></tr><tr><td>Previously received</td><td>${currency(paidBefore)}</td></tr><tr><td>This payment</td><td>${currency(row.amount)}</td></tr><tr><td>Total received</td><td>${currency(paidAfter)}</td></tr><tr class="grand"><td>Outstanding balance</td><td>${currency(balance)}</td></tr></table>
       <div class="qd-block"><h4>Payment details</h4><p>Method: ${esc(payment.method || "")}</p><p>Transaction reference: ${esc(payment.reference || "—")}</p>${payment.notes ? `<p>Notes: ${esc(payment.notes)}</p>` : ""}</div>
       ${invoiceLines.length ? `<div class="qd-block"><h4>Invoice items</h4><p>${invoiceLines.map((line) => `${esc(line.name)} (${esc(line.qty)} ${Number(line.qty) === 1 ? "unit" : "units"})`).join("; ")}</p></div>` : ""}
-      <p class="qd-foot">Thank you for your payment. ${esc(SITE.name)} · ${esc(SITE.email)} · ${esc(SITE.phone)}</p>`;
+      <p class="qd-foot">Thank you for your payment. ${esc(SITE.name)} · ${esc(SITE.email)} · ${esc(SITE.phone)}<br><strong class="qd-website">Website: www.fullshelf.co.ke</strong></p>`;
   }
 
   function deliveryMarkup(row) {
@@ -113,7 +113,7 @@
       <table class="qd-table"><thead><tr><th>DESCRIPTION</th><th class="r">QTY ORDERED</th><th class="r">QTY DELIVERED</th><th>CONDITION / REMARKS</th></tr></thead><tbody>${body}</tbody></table>
       ${data.notes ? `<div class="qd-block"><h4>Delivery notes</h4><p>${esc(data.notes)}</p></div>` : ""}
       <div class="qd-meta" style="margin-top:2.5rem"><div><b>Dispatched by</b>${esc(data.dispatchedBy || "________________________")}</div><div><b>Received by</b>________________________</div><div><b>Date / Time</b>________________________</div></div>
-      <p class="qd-foot">Please confirm the quantities and condition of goods received. ${esc(SITE.name)} · ${esc(SITE.phone)}</p>`;
+      <p class="qd-foot">Please confirm the quantities and condition of goods received. ${esc(SITE.name)} · ${esc(SITE.phone)}<br><strong class="qd-website">Website: www.fullshelf.co.ke</strong></p>`;
   }
 
   function printDocument(markup, title) {
