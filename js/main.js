@@ -47,14 +47,14 @@ const SITE = {
     firstNumber: 1001,    // the first number this browser will use
     validDays: 30,        // days until the quotation expires
     vatRate: 0,           // default VAT: 0 (exempt) or 16
-    currency: "KSh",
+    currency: "KES",
     salesperson: "",      // default salesperson name (can be changed per quotation)
     requireLogin: true,   // true = the tool stays locked if the backend is not set up (recommended)
     idleMinutes: 15,      // staff are signed out automatically after this many minutes of inactivity
 
     // Payment details printed at the bottom. One line per entry. Leave [] to hide.
     // Example: ["Bank: Your Bank, Branch name", "Account name: FullShelf Medico Solutions Limited", "Account no.: 0000000000", "M-Pesa Till no.: 000000"]
-    payment: ["FULLSHELF MEDICO SOLUTIONS LIMITED","NCBA BANK","BRANCH: TRM","ACCOUNT NO: 1013470618","BANK CODE: 07000","BRANCH CODE: 123","SWIFT CODE: CBAFKENX", "PAYBILL NO: 880100"],
+    payment: ["FULLSHELF MEDICO SOLUTIONS LIMITED","EQUITY BANK","THIKA BRANCH","ACCOUNT NO: 0123456789","M-PESA TILL NO: 012345"],
 
     terms: "Prices are in Kenya Shillings. This quotation is valid until the expiration date. Availability and delivery time will be confirmed when you place your order."
   }

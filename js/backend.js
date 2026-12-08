@@ -104,6 +104,10 @@ const BACKEND = (function () {
 
     // staff
     nextNumber: () => api("rpc/next_quote_number", { method: "POST", body: {} }),
+    nextInvoiceNumber: () => api("rpc/next_invoice_number", { method: "POST", body: {} }),
+    saveInvoice: (row) => api("invoices?on_conflict=number", { method: "POST", body: row, prefer: upsert }),
+    listInvoices: () => api("invoices?select=number,customer,total,created_at,source_type,source_number&order=created_at.desc&limit=50"),
+    getInvoice: (number) => api("invoices?number=eq." + encodeURIComponent(number) + "&select=data"),
     saveQuotation: (row) => api("quotations?on_conflict=number", { method: "POST", body: row, prefer: upsert }),
     listQuotations: () => api("quotations?select=number,customer,total,created_at&order=created_at.desc&limit=30"),
     getQuotation: (number) => api("quotations?number=eq." + encodeURIComponent(number) + "&select=data"),

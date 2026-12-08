@@ -49,7 +49,10 @@
   }
   const showDate = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
 
-  let lines = []; // { pid, name, qty, price }
+  let lines = []; // { pid, name, qty, price, vat }
+  let documentMode = "quotation";
+  let activeInvoiceNumber = "";
+  let invoiceSource = { type: "manual", number: null };
   let prices = store.get(KEY.prices, {});
 
   const priceKey = (l) => (l.pid ? "p" + l.pid : "n:" + l.name.trim().toLowerCase());
@@ -110,10 +113,7 @@
         <td><input type="text" data-i="${i}" data-f="name" value="${esc(l.name)}" aria-label="Description"></td>
         <td><input type="number" min="1" step="1" data-i="${i}" data-f="qty" value="${l.qty}" aria-label="Quantity"></td>
         <td><input type="number" min="0" step="0.01" data-i="${i}" data-f="price" value="${l.price}" aria-label="Unit price"></td>
-        <td><select data-i="${i}" data-f="vat" aria-label="VAT">
-          <option value="0"${lineRate(l) === 0 ? " selected" : ""}>Exempt</option>
-          <option value="16"${lineRate(l) === 16 ? " selected" : ""}>16%</option>
-        </select></td>
+        <td><input type="number" min="0" max="100" step="0.01" data-i="${i}" data-f="vat" value="${lineRate(l)}" aria-label="VAT percentage"></td>
         <td class="qt-amt" data-amt="${i}">${money(l.qty * l.price)}</td>
         <td><button type="button" class="qt-rm" data-rm="${i}" aria-label="Remove item">&times;</button></td>
       </tr>`
@@ -183,7 +183,7 @@
 
       ${cust.length ? `<div class="qd-to"><p class="lbl">Prepared for</p>${cust.map((c) => `<p>${multiline(c)}</p>`).join("")}</div>` : ""}
 
-      <h2 class="qd-title">Quotation # ${esc($("q-number").value) || "(draft)"}</h2>
+      <h2 class="qd-title">${documentMode === "invoice" ? "INVOICE" : "QUOTATION"} # ${esc($("q-number").value) || "(draft)"}</h2>
       <div class="qd-meta">
         <div><b>Quotation Date</b>${showDate($("q-date").value)}</div>
         <div><b>Expiration</b>${showDate(expiryISO())}</div>
@@ -220,7 +220,15 @@
   }
 
   function setDefaults() {
+    documentMode = "quotation";
+    activeInvoiceNumber = "";
+    invoiceSource = { type: "manual", number: null };
     $("q-number").value = BACKEND.enabled ? "" : Q.prefix + nextNumber();
+    $("q-invoice").textContent = "Generate invoice";
+    $("q-doc-hint").textContent = "Save your quotation before printing. In the print window choose “Save as PDF” as the destination.";
+    const validLabel = document.querySelector('label[for="q-valid"]');
+    if (validLabel) validLabel.textContent = "Valid for (days)";
+
     $("q-date").value = todayISO();
     $("q-valid").value = Q.validDays;
     $("q-vat").value = String(Q.vatRate);
@@ -242,9 +250,30 @@
   }
 
   async function printQuotation() {
-    if (BACKEND.enabled && !(await saveQuotation())) return;
+    if (BACKEND.enabled) {
+      if (documentMode === "invoice") {
+        if (!activeInvoiceNumber) {
+          status("Generate and save the invoice before printing.", true);
+          return;
+        }
+        try {
+          await BACKEND.saveInvoice({
+            number: activeInvoiceNumber,
+            customer: ($("q-cname").value || $("q-cco").value).trim() || null,
+            total: totals().total,
+            source_type: invoiceSource.type,
+            source_number: invoiceSource.number,
+            data: currentData(),
+            updated_at: new Date().toISOString()
+          });
+        } catch (e) {
+          status("Could not update invoice before printing: " + e.message, true);
+          return;
+        }
+      } else if (!(await saveQuotation())) return;
+    }
     const old = document.title;
-    document.title = "Quotation " + $("q-number").value;
+    document.title = (documentMode === "invoice" ? "Invoice " : "Quotation ") + $("q-number").value;
     window.print();
     document.title = old;
   }
@@ -273,7 +302,7 @@
   function currentData() {
     const fields = {};
     FIELDS.forEach((id) => (fields[id] = $(id).value));
-    return { fields, lines };
+    return { fields, lines, documentMode, activeInvoiceNumber, invoiceSource };
   }
 
   function applyData(d) {
@@ -281,12 +310,16 @@
       if (d.fields && d.fields[id] !== undefined) $(id).value = d.fields[id];
     });
     lines = Array.isArray(d.lines) ? d.lines : [];
+    documentMode = d.documentMode || "quotation";
+    activeInvoiceNumber = d.activeInvoiceNumber || "";
+    invoiceSource = d.invoiceSource || { type: "manual", number: null };
     renderRows();
     refresh();
   }
 
   // Returns true when saved (or when no backend is in use)
   async function saveQuotation() {
+    if (documentMode === "invoice") return createInvoice();
     if (!BACKEND.enabled) return true;
     if (!BACKEND.signedIn()) {
       status("Please sign in to save.", true);
@@ -337,12 +370,117 @@
         ? rows
             .map(
               (r) => `<li><span>${esc(r.number)} &middot; ${esc(r.customer || "No name")} &middot; ${money(r.total)}</span>
-              <button type="button" class="text-link" data-open="${esc(r.number)}">Open</button></li>`
+              <button type="button" class="text-link" data-open="${esc(r.number)}">Open</button>
+              <button type="button" class="text-link" data-invoice-quote="${esc(r.number)}">Invoice</button></li>`
             )
             .join("")
         : "<li>No saved quotations yet.</li>";
     } catch (e) {
       status("Could not load saved quotations: " + e.message, true);
+    }
+  }
+
+  async function loadInvoices() {
+    try {
+      const rows = await BACKEND.listInvoices();
+      $("qt-invoice-list").innerHTML = rows.length
+        ? rows.map((r) => `<li><span>${esc(r.number)} · ${esc(r.customer || "No name")} · ${money(r.total)} KES</span>
+            <button type="button" class="text-link" data-open-invoice="${esc(r.number)}">Open</button></li>`).join("")
+        : "<li>No saved invoices yet.</li>";
+    } catch (e) {
+      status("Could not load invoices: " + e.message, true);
+    }
+  }
+
+  async function createInvoice() {
+    if (!BACKEND.enabled || !BACKEND.signedIn()) {
+      status("Staff sign-in and the connected database are required to save invoices.", true);
+      return;
+    }
+    if (documentMode === "invoice" && activeInvoiceNumber) {
+      try {
+        await BACKEND.saveInvoice({
+          number: activeInvoiceNumber,
+          customer: ($("q-cname").value || $("q-cco").value).trim() || null,
+          total: totals().total,
+          source_type: invoiceSource.type,
+          source_number: invoiceSource.number,
+          data: currentData(),
+          updated_at: new Date().toISOString()
+        });
+        status("Invoice " + activeInvoiceNumber + " updated.");
+        loadInvoices();
+      } catch (e) {
+        status("Could not update invoice: " + e.message, true);
+      }
+      return;
+    }
+    if (!lines.length) {
+      status("Add at least one item before generating an invoice.", true);
+      return;
+    }
+    if (lines.some((l) => !(Number(l.qty) > 0) || !(Number(l.price) >= 0))) {
+      status("Check item quantities and prices before generating the invoice.", true);
+      return;
+    }
+    const previousNumber = $("q-number").value;
+    try {
+      status("Generating invoice number...");
+      const sourceNumber = $("q-number").value.trim() || invoiceSource.number || null;
+      if (documentMode !== "invoice" && sourceNumber && /^Q\d+/i.test(sourceNumber)) {
+        invoiceSource = { type: "quotation", number: sourceNumber };
+      }
+      const raw = await BACKEND.nextInvoiceNumber();
+      const seq = Array.isArray(raw) ? raw[0] : raw;
+      const number = "INV" + String(seq).padStart(5, "0");
+      documentMode = "invoice";
+      activeInvoiceNumber = number;
+      $("q-number").value = number;
+      $("q-invoice").textContent = "Invoice saved";
+      $("q-doc-hint").textContent = "This invoice is saved. Use Print / Save as PDF to create a customer copy.";
+      const validLabel = document.querySelector('label[for="q-valid"]');
+      if (validLabel) validLabel.textContent = "Payment due in (days)";
+      refresh();
+      await BACKEND.saveInvoice({
+        number,
+        customer: ($("q-cname").value || $("q-cco").value).trim() || null,
+        total: totals().total,
+        source_type: invoiceSource.type,
+        source_number: invoiceSource.number,
+        data: currentData(),
+        updated_at: new Date().toISOString()
+      });
+      status("Invoice " + number + " saved successfully.");
+      loadInvoices();
+    } catch (e) {
+      documentMode = "quotation";
+      activeInvoiceNumber = "";
+      $("q-number").value = previousNumber;
+      $("q-invoice").textContent = "Generate invoice";
+      $("q-doc-hint").textContent = "Save your quotation before printing. In the print window choose “Save as PDF” as the destination.";
+      const validLabel = document.querySelector('label[for="q-valid"]');
+      if (validLabel) validLabel.textContent = "Valid for (days)";
+      refresh();
+      status("Could not save invoice: " + e.message, true);
+    }
+  }
+
+  async function openInvoice(number) {
+    try {
+      const rows = await BACKEND.getInvoice(number);
+      if (!rows.length) return status("Invoice not found.", true);
+      applyData(rows[0].data);
+      documentMode = "invoice";
+      activeInvoiceNumber = number;
+      $("q-number").value = number;
+      $("q-invoice").textContent = "Invoice saved";
+      $("q-doc-hint").textContent = "This invoice is saved. Use Print / Save as PDF to create a customer copy.";
+      const validLabel = document.querySelector('label[for="q-valid"]');
+      if (validLabel) validLabel.textContent = "Payment due in (days)";
+      refresh();
+      status("Opened invoice " + number + ".");
+    } catch (e) {
+      status("Could not open invoice: " + e.message, true);
     }
   }
 
@@ -354,7 +492,8 @@
         ? requests
             .map(
               (r) => `<li><span title="${esc(r.message || "")}">${esc(r.name)} &middot; ${esc(r.phone)}</span>
-              <button type="button" class="text-link" data-use="${r.id}">Use</button></li>`
+              <button type="button" class="text-link" data-use="${r.id}">Use for quote</button>
+              <button type="button" class="text-link" data-use-invoice="${r.id}">Invoice</button></li>`
             )
             .join("")
         : "<li>No new requests.</li>";
@@ -363,18 +502,22 @@
     }
   }
 
-  async function useRequest(id) {
+  async function useRequest(id, makeInvoice) {
     const r = requests.find((x) => String(x.id) === String(id));
     if (!r) return;
     if (lines.length && !confirm("Replace the current quotation with this request?")) return;
     setDefaults();
+    if (makeInvoice) invoiceSource = { type: "customer_request", number: String(r.id) };
     $("q-cname").value = r.name;
     $("q-cphone").value = r.phone;
     $("q-cemail").value = r.email || "";
     renderRows();
     importFromText(r.items || "");
     refresh();
-    if (r.message) status("Customer note: " + r.message);
+    if (makeInvoice) {
+      await createInvoice();
+      if (!activeInvoiceNumber) return; // Keep the request available if invoice creation failed
+    } else if (r.message) status("Customer note: " + r.message);
     try {
       await BACKEND.markRequest(r.id, "used");
     } catch (e) {
@@ -409,6 +552,7 @@
       syncPrices();
       loadRequests();
       loadSaved();
+      loadInvoices();
     }
   }
 
@@ -522,14 +666,27 @@
       }
     });
     $("qt-logout").addEventListener("click", () => signOut());
-    $("qt-saved-list").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-open]");
-      if (b) openSaved(b.dataset.open);
+    $("qt-saved-list").addEventListener("click", async (e) => {
+      const open = e.target.closest("[data-open]");
+      const invoice = e.target.closest("[data-invoice-quote]");
+      if (open) await openSaved(open.dataset.open);
+      if (invoice) {
+        await openSaved(invoice.dataset.invoiceQuote);
+        invoiceSource = { type: "quotation", number: invoice.dataset.invoiceQuote };
+        if (lines.length) await createInvoice();
+      }
+    });
+    $("qt-invoice-list").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-open-invoice]");
+      if (b) openInvoice(b.dataset.openInvoice);
     });
     $("qt-req-list").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-use]");
-      if (b) useRequest(b.dataset.use);
+      const use = e.target.closest("[data-use]");
+      const invoice = e.target.closest("[data-use-invoice]");
+      if (use) useRequest(use.dataset.use);
+      if (invoice) useRequest(invoice.dataset.useInvoice, true);
     });
+    $("q-invoice").addEventListener("click", createInvoice);
     showAccount();
     startIdleWatch();
   }
@@ -564,7 +721,7 @@
       const field = el.dataset.f;
       if (field === "name") line.name = el.value;
       if (field === "qty") line.qty = Number(el.value) || 0;
-      if (field === "vat") line.vat = Number(el.value) || 0;
+      if (field === "vat") line.vat = validRate(el.value);
       if (field === "price") {
         line.price = el.value === "" ? "" : Number(el.value);
         if (line.price !== "") {
