@@ -93,6 +93,7 @@ drop policy if exists "Staff can create delivery notes" on public.delivery_notes
 create policy "Staff can create delivery notes" on public.delivery_notes
   for insert to authenticated with check (true);
 
+grant usage on schema public to authenticated;
 grant select on public.invoice_payments, public.invoice_receipts to authenticated;
 grant select, insert on public.delivery_notes to authenticated;
 grant usage, select on sequence public.invoice_payments_id_seq to authenticated;
@@ -112,7 +113,9 @@ grant execute on function public.next_delivery_note_number() to authenticated;
 
 -- Records a payment and its matching receipt as one database transaction.
 -- The invoice row is locked to prevent concurrent payments exceeding the balance.
--- Remove the earlier positional signature so PostgREST cannot see two overloads.
+-- Remove both the expected signature and the earlier positional signature before recreating.
+-- This also replaces any existing function whose argument names differ but types match.
+drop function if exists public.record_invoice_payment(numeric, jsonb, text, text, text, date, text);
 drop function if exists public.record_invoice_payment(text, numeric, text, text, date, text, jsonb);
 create or replace function public.record_invoice_payment(
   p_amount numeric,
@@ -213,6 +216,8 @@ grant execute on function public.record_invoice_payment(numeric, jsonb, text, te
 
 -- Creates a delivery note atomically and checks the remaining quantity against
 -- the invoice and all previous delivery notes for that invoice.
+-- Remove both signatures before recreating the named-argument RPC function.
+drop function if exists public.create_delivery_note(jsonb, text);
 drop function if exists public.create_delivery_note(text, jsonb);
 create or replace function public.create_delivery_note(
   p_data jsonb,

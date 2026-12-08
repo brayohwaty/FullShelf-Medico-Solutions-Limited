@@ -125,3 +125,60 @@
 .qt-doc-panel { min-width: 0; width: 100%; box-sizing: border-box; }
 .qt-doc-panel form, .qt-doc-panel .field { min-width: 0; }
 .qt-doc-panel input, .qt-doc-panel select, .qt-doc-panel textarea { box-sizing: border-box; max-width: 100%; }
+
+
+/* Receipts and delivery-note form containment fix.
+   Keep the document workspace in normal flow and prevent it from sitting
+   underneath the quotation preview or overflowing its editor column. */
+#qt-documents {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  clear: both;
+}
+#qt-documents .qt-doc-workspace {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#qt-documents .qt-doc-panel {
+  display: block;
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: visible;
+}
+#qt-documents .qt-doc-panel form,
+#qt-documents .qt-doc-panel .field,
+#qt-documents .qt-doc-panel .qt-two {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#qt-documents .qt-delivery-lines {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+#qt-documents .qt-delivery-lines .qt-lines {
+  width: 100%;
+  min-width: 34rem;
+}
+@media (max-width: 36rem) {
+  #qt-documents .qt-doc-panel .qt-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
