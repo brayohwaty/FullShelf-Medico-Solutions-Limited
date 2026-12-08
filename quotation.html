@@ -12,7 +12,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=fullshelf7">
-  <link rel="stylesheet" href="css/quotation.css?v=fullshelf2">
+  <link rel="stylesheet" href="css/quotation.css?v=fullshelf3">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -61,6 +61,43 @@
               <details id="qt-requests" open><summary>Customer requests</summary><ul id="qt-req-list" class="qt-list"></ul></details>
               <details id="qt-saved"><summary>Saved quotations</summary><ul id="qt-saved-list" class="qt-list"></ul></details>
               <details id="qt-invoices"><summary>Saved invoices</summary><ul id="qt-invoice-list" class="qt-list"></ul></details>
+              <details id="qt-documents">
+                <summary>Receipts &amp; delivery notes</summary>
+                <div class="qt-doc-workspace">
+                  <section class="qt-doc-panel">
+                    <h3>Record a payment · Generate receipt</h3>
+                    <form id="qt-payment-form">
+                      <div class="field"><label for="qt-payment-invoice">Invoice</label><select id="qt-payment-invoice" required><option value="">Select an invoice</option></select></div>
+                      <div class="qt-two">
+                        <div class="field"><label for="qt-payment-amount">Amount received (KES)</label><input id="qt-payment-amount" type="number" min="0.01" step="0.01" required></div>
+                        <div class="field"><label for="qt-payment-date">Payment date</label><input id="qt-payment-date" type="date" required></div>
+                      </div>
+                      <div class="qt-two">
+                        <div class="field"><label for="qt-payment-method">Payment method</label><select id="qt-payment-method" required><option value="M-Pesa">M-Pesa</option><option value="Bank transfer">Bank transfer</option><option value="Cash">Cash</option><option value="Cheque">Cheque</option><option value="Other">Other</option></select></div>
+                        <div class="field"><label for="qt-payment-reference">Transaction reference</label><input id="qt-payment-reference" type="text" placeholder="e.g. M-Pesa code / bank ref"></div>
+                      </div>
+                      <div class="field"><label for="qt-payment-notes">Notes (optional)</label><input id="qt-payment-notes" type="text"></div>
+                      <button class="btn btn-small" type="submit">Record payment &amp; generate receipt</button>
+                    </form>
+                  </section>
+                  <section class="qt-doc-panel">
+                    <h3>Create a delivery note · Manual</h3>
+                    <form id="qt-delivery-form">
+                      <div class="field"><label for="qt-delivery-invoice">Invoice</label><select id="qt-delivery-invoice" required><option value="">Select an invoice</option></select></div>
+                      <div class="qt-two">
+                        <div class="field"><label for="qt-delivery-date">Delivery date</label><input id="qt-delivery-date" type="date" required></div>
+                        <div class="field"><label for="qt-delivery-dispatch">Dispatched by</label><input id="qt-delivery-dispatch" type="text"></div>
+                      </div>
+                      <div class="field"><label for="qt-delivery-address">Delivery address</label><textarea id="qt-delivery-address" rows="2"></textarea></div>
+                      <div id="qt-delivery-lines" class="qt-delivery-lines"><p class="hint">Select an invoice to load its items and remaining quantities.</p></div>
+                      <div class="field"><label for="qt-delivery-notes">Delivery notes (optional)</label><textarea id="qt-delivery-notes" rows="2"></textarea></div>
+                      <button class="btn btn-small" type="submit">Save delivery note</button>
+                    </form>
+                  </section>
+                </div>
+                <details><summary>Saved receipts</summary><ul id="qt-receipt-list" class="qt-list"></ul></details>
+                <details><summary>Saved delivery notes</summary><ul id="qt-delivery-list" class="qt-list"></ul></details>
+              </details>
             </div>
             <p class="hint" id="qt-status" role="status" hidden></p>
           </section>
@@ -170,7 +207,8 @@
 
   <script src="js/products.js?v=fullshelf7"></script>
   <script src="js/main.js?v=fullshelf8"></script>
-  <script src="js/backend.js?v=fullshelf3"></script>
+  <script src="js/backend.js?v=fullshelf4"></script>
   <script src="js/quotation.js?v=fullshelf3"></script>
+  <script src="js/documents.js?v=fullshelf1"></script>
 </body>
 </html>

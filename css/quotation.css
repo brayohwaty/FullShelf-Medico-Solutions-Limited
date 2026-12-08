@@ -105,3 +105,17 @@
 
 .qt-userbar { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
 .qt-userbar strong { overflow-wrap: anywhere; }
+
+/* ---------- Receipts and delivery notes workspace ---------- */
+.qt-doc-workspace { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 0.8rem 0 1rem; }
+.qt-doc-panel { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem; }
+.qt-doc-panel h3 { font-family: var(--font-head); font-size: 1rem; margin: 0 0 0.8rem; }
+.qt-doc-panel .field { margin-bottom: 0.65rem; }
+.qt-doc-panel input, .qt-doc-panel select, .qt-doc-panel textarea { width: 100%; padding: 0.55rem 0.65rem; font: inherit; border: 1.5px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); }
+.qt-delivery-lines { margin: 0.8rem 0; }
+.qt-delivery-lines .qt-lines { font-size: 0.82rem; }
+.qt-delivery-lines .qt-lines td { padding: 0.35rem 0.25rem; }
+.qt-delivery-lines input { min-width: 4.2rem; padding: 0.35rem; }
+#qt-documents > details { margin-top: 0.6rem; }
+#qt-documents .qt-list li { flex-wrap: wrap; }
+@media (min-width: 48rem) { .qt-doc-workspace { grid-template-columns: 1fr 1fr; } }
