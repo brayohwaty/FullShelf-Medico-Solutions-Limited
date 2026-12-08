@@ -112,14 +112,16 @@ grant execute on function public.next_delivery_note_number() to authenticated;
 
 -- Records a payment and its matching receipt as one database transaction.
 -- The invoice row is locked to prevent concurrent payments exceeding the balance.
+-- Remove the earlier positional signature so PostgREST cannot see two overloads.
+drop function if exists public.record_invoice_payment(text, numeric, text, text, date, text, jsonb);
 create or replace function public.record_invoice_payment(
-  p_invoice_number text,
   p_amount numeric,
+  p_data jsonb,
+  p_invoice_number text,
   p_method text,
-  p_reference text default null,
-  p_payment_date date default current_date,
   p_notes text default null,
-  p_data jsonb default '{}'::jsonb
+  p_payment_date date default current_date,
+  p_reference text default null
 )
 returns jsonb
 language plpgsql
@@ -206,14 +208,15 @@ begin
 end;
 $$;
 
-revoke all on function public.record_invoice_payment(text, numeric, text, text, date, text, jsonb) from public;
-grant execute on function public.record_invoice_payment(text, numeric, text, text, date, text, jsonb) to authenticated;
+revoke all on function public.record_invoice_payment(numeric, jsonb, text, text, text, date, text) from public;
+grant execute on function public.record_invoice_payment(numeric, jsonb, text, text, text, date, text) to authenticated;
 
 -- Creates a delivery note atomically and checks the remaining quantity against
 -- the invoice and all previous delivery notes for that invoice.
+drop function if exists public.create_delivery_note(text, jsonb);
 create or replace function public.create_delivery_note(
-  p_invoice_number text,
-  p_data jsonb
+  p_data jsonb,
+  p_invoice_number text
 )
 returns jsonb
 language plpgsql
@@ -302,5 +305,8 @@ begin
 end;
 $$;
 
-revoke all on function public.create_delivery_note(text, jsonb) from public;
-grant execute on function public.create_delivery_note(text, jsonb) to authenticated;
+revoke all on function public.create_delivery_note(jsonb, text) from public;
+grant execute on function public.create_delivery_note(jsonb, text) to authenticated;
+
+-- Tell PostgREST to refresh its function signature cache immediately.
+notify pgrst, 'reload schema';
