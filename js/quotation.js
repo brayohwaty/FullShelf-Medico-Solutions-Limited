@@ -8,6 +8,7 @@
    ============================================================ */
 (function () {
   const Q = SITE.quotation;
+  const INVOICE_TERMS = "Prices are in Kenya Shillings. Payment is due by the stated payment due date. Goods and services are subject to the agreed terms and conditions.";
   const KEY = { draft: "fullshelf_qt_draft", next: "fullshelf_qt_next", prices: "fullshelf_qt_prices" };
   const FIELDS = ["q-number", "q-date", "q-valid", "q-sales", "q-vat", "q-cname", "q-cco", "q-cphone", "q-cemail", "q-caddr", "q-notes"];
 
@@ -185,9 +186,9 @@
 
       <h2 class="qd-title">${documentMode === "invoice" ? "INVOICE" : "QUOTATION"} # ${esc($("q-number").value) || "(draft)"}</h2>
       <div class="qd-meta">
-        <div><b>Quotation Date</b>${showDate($("q-date").value)}</div>
-        <div><b>Expiration</b>${showDate(expiryISO())}</div>
-        <div><b>Salesperson</b>${esc($("q-sales").value) || "&nbsp;"}</div>
+        <div><b>${documentMode === "invoice" ? "Invoice Date" : "Quotation Date"}</b>${showDate($("q-date").value)}</div>
+        <div><b>${documentMode === "invoice" ? "Payment Due Date" : "Expiration Date"}</b>${showDate(expiryISO())}</div>
+        <div><b>${documentMode === "invoice" ? "Prepared By" : "Salesperson"}</b>${esc($("q-sales").value) || "&nbsp;"}</div>
       </div>
 
       <table class="qd-table">
@@ -471,6 +472,7 @@
       if (!rows.length) return status("Invoice not found.", true);
       applyData(rows[0].data);
       documentMode = "invoice";
+      if ($("q-notes").value.trim() === Q.terms.trim()) $("q-notes").value = INVOICE_TERMS;
       activeInvoiceNumber = number;
       $("q-number").value = number;
       $("q-invoice").textContent = "Invoice saved";
